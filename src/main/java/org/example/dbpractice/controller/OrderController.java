@@ -18,8 +18,10 @@ public class OrderController {
     }
 
     @GetMapping
-    public List<Order> getAllOrders(){
-        return service.getAllOrders();
+    public ResponseEntity<List<Order>> getAllOrders(){
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(service.getAllOrders());
     }
 
     @PostMapping

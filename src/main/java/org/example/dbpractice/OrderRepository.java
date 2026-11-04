@@ -57,4 +57,16 @@ public class OrderRepository {
 
         return orders;
     }
+
+    public void clear(){
+        String sql = "DELETE FROM orders";
+
+        try (Connection conn = dataSource.getConnection();
+            PreparedStatement ps = conn.prepareStatement(sql)){
+
+            ps.executeUpdate();
+        } catch (SQLException e){
+            throw new RuntimeException("Ошибка при очищении таблицы", e);
+        }
+    }
 }
