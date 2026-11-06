@@ -20,7 +20,7 @@
 Для запуска потребуется только установленный Docker и Docker Compose.
 ```bash
 git clone https://github.com/aleksandrnenashev31/Order-Management-Service.git
-cd order-management-service
+cd Order-Management-Service
 docker compose up -d --build
 ```
 **Для тестирования API необходимо использовать `Postman`. Ниже приведены настройки для двух основных эндпоинтов.**
