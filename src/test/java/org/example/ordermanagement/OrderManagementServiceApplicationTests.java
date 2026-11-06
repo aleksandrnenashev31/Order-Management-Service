@@ -1,10 +1,10 @@
-package org.example.dbpractice;
+package org.example.ordermanagement;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 
 @SpringBootTest
-class DbPracticeApplicationTests {
+class OrderManagementServiceApplicationTests {
 
 	@Test
 	void contextLoads() {

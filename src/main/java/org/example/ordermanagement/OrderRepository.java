@@ -1,6 +1,6 @@
-package org.example.dbpractice;
+package org.example.ordermanagement;
 
-import org.example.dbpractice.model.Order;
+import org.example.ordermanagement.model.Order;
 import org.springframework.stereotype.Repository;
 
 import javax.sql.DataSource;

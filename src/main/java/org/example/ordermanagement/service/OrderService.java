@@ -1,7 +1,7 @@
-package org.example.dbpractice.service;
+package org.example.ordermanagement.service;
 
-import org.example.dbpractice.OrderRepository;
-import org.example.dbpractice.model.Order;
+import org.example.ordermanagement.OrderRepository;
+import org.example.ordermanagement.model.Order;
 import org.springframework.stereotype.Service;
 
 import java.util.List;

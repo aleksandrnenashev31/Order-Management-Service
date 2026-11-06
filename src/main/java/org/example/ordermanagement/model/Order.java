@@ -1,4 +1,4 @@
-package org.example.dbpractice.model;
+package org.example.ordermanagement.model;
 
 import java.time.LocalDateTime;
 

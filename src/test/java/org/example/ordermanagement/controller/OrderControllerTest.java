@@ -1,7 +1,7 @@
-package org.example.dbpractice.controller;
+package org.example.ordermanagement.controller;
 
-import org.example.dbpractice.OrderRepository;
-import org.example.dbpractice.model.Order;
+import org.example.ordermanagement.OrderRepository;
+import org.example.ordermanagement.model.Order;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;

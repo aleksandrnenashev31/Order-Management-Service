@@ -1,13 +1,13 @@
-package org.example.dbpractice;
+package org.example.ordermanagement;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
 @SpringBootApplication
-public class DbPracticeApplication {
+public class OrderManagementServiceApplication {
 
 	public static void main(String[] args) {
-		SpringApplication.run(DbPracticeApplication.class, args);
+		SpringApplication.run(OrderManagementServiceApplication.class, args);
 	}
 
 }

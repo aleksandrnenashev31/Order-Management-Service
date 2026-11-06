@@ -1,7 +1,7 @@
-package org.example.dbpractice.controller;
+package org.example.ordermanagement.controller;
 
-import org.example.dbpractice.model.Order;
-import org.example.dbpractice.service.OrderService;
+import org.example.ordermanagement.model.Order;
+import org.example.ordermanagement.service.OrderService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
