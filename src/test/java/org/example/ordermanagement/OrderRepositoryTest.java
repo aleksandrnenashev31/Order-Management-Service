@@ -5,54 +5,36 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.resttestclient.TestRestTemplate;
-import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureTestRestTemplate;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.test.context.DynamicPropertyRegistry;
-import org.springframework.test.context.DynamicPropertySource;
-import org.testcontainers.junit.jupiter.Container;
-import org.testcontainers.junit.jupiter.Testcontainers;
-import org.testcontainers.postgresql.PostgreSQLContainer;
 
 import java.util.Map;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.*;
 
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
-@AutoConfigureTestRestTemplate
-@Testcontainers
-public class OrderRepositoryTest {
-    @Container
-    static PostgreSQLContainer postgres = new PostgreSQLContainer("postgres:14.24");
-
-    @DynamicPropertySource
-    static void configureProperties(DynamicPropertyRegistry registry){
-        registry.add("spring.datasource.url", postgres::getJdbcUrl);
-        registry.add("spring.datasource.username", postgres::getUsername);
-        registry.add("spring.datasource.password", postgres::getPassword);
-
-        registry.add("spring.flyway.enabled", () -> true);
-        registry.add("spring.flyway.url", postgres::getJdbcUrl);
-        registry.add("spring.flyway.user", postgres::getUsername);
-        registry.add("spring.flyway.password", postgres::getPassword);
-    }
-
-    @Autowired
-    private TestRestTemplate testRestTemplate;
-
+public class OrderRepositoryTest extends AbstractIntegrationTest {
     @Autowired
     private OrderRepository repository;
 
-    @Autowired
-    private JdbcTemplate jdbcTemplate;
+    @Test
+    void mustClearNonEmptyAndEmptyDatabase() {
+        String sql = "SELECT EXISTS(SELECT 1 FROM orders LIMIT 1)";
+
+        repository.save(new Order("tmpOrder", 10));
+        assertEquals(Boolean.TRUE, jdbcTemplate.queryForObject(sql, Boolean.class));
+
+        for (int i = 0; i < 2; i++) {
+            assertDoesNotThrow(() -> repository.clear());
+            assertEquals(Boolean.FALSE, jdbcTemplate.queryForObject(sql, Boolean.class));
+        }
+    }
 
     @Nested
-    class nonEmptyDB { // дублирование кода?
+    class NonEmptyDB {
         @BeforeEach
         void setupNonEmptyDB(){
-            repository.clear();
-            repository.save(new Order("Something on DataBase", 1));
+            jdbcTemplate.update("DELETE FROM orders");
+            jdbcTemplate.update(
+                    "INSERT INTO orders (product_name, quantity) VALUES ('Something on DataBase', 10)"
+            );
         }
 
         @Test
@@ -67,11 +49,24 @@ public class OrderRepositoryTest {
             assertEquals(5, row.size());
             assertEquals(test_phone_name, row.get("product_name"));
             assertEquals(test_phone_quantity, row.get("quantity"));
-        }  // далее сделай проверку с исключение на некорректный ввод, чтение пустой и заполненной таблицы. Нужно ли включать тест save в Nested? добавь тест чистки
+        }  // далее сделай проверку с исключением на некорректный ввод (service)
+
+        @Test
+        void shouldUnloadLeastSomething(){
+            assertFalse(repository.loadAll().isEmpty());
+        }
     }
 
     @Nested
-    class emptyDB{
+    class EmptyDB{
+        @BeforeEach
+        void setupEmptyDB(){
+            jdbcTemplate.update("DELETE FROM orders");
+        }
 
+        @Test
+        void shouldNotUnloadAnything(){
+            assertTrue(repository.loadAll().isEmpty());
+        }
     }
 }
