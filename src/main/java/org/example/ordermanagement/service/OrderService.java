@@ -4,7 +4,10 @@ import org.example.ordermanagement.OrderRepository;
 import org.example.ordermanagement.model.Order;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 @Service
 public class OrderService{
@@ -20,10 +23,28 @@ public class OrderService{
         }
 
         if (order.getQuantity() == null || order.getQuantity() <= 0){
-            throw new IllegalArgumentException("Качество товара должно быть не меньше нуля");
+            throw new IllegalArgumentException("Количество товара должно быть не меньше нуля");
+        }
+
+        if (order.getPrice() == null || order.getPrice().compareTo(new BigDecimal(0)) < 0){
+            throw new IllegalArgumentException("Цена товара должна быть больше или равна 0");
         }
 
         repository.save(order);
+    }
+
+    public Map<String, Object> getAnalytics(){
+        Map<String, Object> result = new LinkedHashMap<>();
+        result.put("totalOrders", repository.getOrdersRowsCount());
+
+        result.put("totalStoragePrice", repository.getStoragePrice());
+
+        result.put("averageOrderPrice", repository.getAverageOrderPrice());
+
+        result.put("ordersByStatus", repository.getOrdersByStatus());
+
+        result.put("topProducts", repository.getTopProducts());
+        return result;
     }
 
     public List<Order> getAllOrders(){

@@ -12,6 +12,7 @@ import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -27,12 +28,12 @@ public class OrderControllerTest extends AbstractIntegrationTest {
         @BeforeEach
         void setupNonEmptyDB(){
             repository.clear();
-            repository.save(new Order("Something on DataBase", 1));
+            repository.save(new Order("Something on DataBase", 1, new BigDecimal(100)));
         }
 
         @Test
         void shouldRecordOrder(){
-            Order order = new Order("Working Phone", 10);
+            Order order = new Order("Working Phone", 10, new BigDecimal(100));
 
             ResponseEntity<String> answer = testRestTemplate.postForEntity("/orders", order, String.class);
             assertEquals(HttpStatus.CREATED, answer.getStatusCode());
@@ -67,7 +68,7 @@ public class OrderControllerTest extends AbstractIntegrationTest {
 
     @Test
     void shouldRejectInvalidOrder(){
-        Order order = new Order("Broken Phone", -10);
+        Order order = new Order("Broken Phone", -10, new BigDecimal(100));
 
         ResponseEntity<String> answer = testRestTemplate.postForEntity("/orders", order, String.class);
 

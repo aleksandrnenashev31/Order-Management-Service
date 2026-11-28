@@ -1,5 +1,6 @@
 package org.example.ordermanagement.model;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 public class Order {
@@ -8,14 +9,17 @@ public class Order {
     private Integer quantity;
     private String status;
     private LocalDateTime createdAt;
+    private BigDecimal price;
+
 
     // добавить форматирование в текст
     // добавить пустой конструктор
     public Order(){};
 
-    public Order(String productName, Integer quantity){
+    public Order(String productName, Integer quantity, BigDecimal price){
         this.productName = productName;
         this.quantity = quantity;
+        this.price = price;
     }
 
     public void setId(Long id) {
@@ -68,5 +72,13 @@ public class Order {
                 ", status='" + status + '\'' +
                 ", createdAt=" + createdAt +
                 '}';
+    }
+
+    public BigDecimal getPrice() {
+        return price;
+    }
+
+    public void setPrice(BigDecimal price) {
+        this.price = price;
     }
 }

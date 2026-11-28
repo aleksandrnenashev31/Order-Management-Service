@@ -6,6 +6,7 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
+import java.math.BigDecimal;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -18,7 +19,7 @@ public class OrderRepositoryTest extends AbstractIntegrationTest {
     void mustClearNonEmptyAndEmptyDatabase() {
         String sql = "SELECT EXISTS(SELECT 1 FROM orders LIMIT 1)";
 
-        repository.save(new Order("tmpOrder", 10));
+        repository.save(new Order("tmpOrder", 10, new BigDecimal(100)));
         assertEquals(Boolean.TRUE, jdbcTemplate.queryForObject(sql, Boolean.class));
 
         for (int i = 0; i < 2; i++) {
@@ -41,7 +42,8 @@ public class OrderRepositoryTest extends AbstractIntegrationTest {
         void shouldSaveOrderToDatabase(){
             String test_phone_name = "Working phone";
             int test_phone_quantity = 10;
-            repository.save(new Order(test_phone_name, test_phone_quantity));
+            BigDecimal test_phone_price = new BigDecimal(100);
+            repository.save(new Order(test_phone_name, test_phone_quantity, test_phone_price));
 
             String sql = "SELECT id, product_name, quantity, status, created_at FROM ORDERS WHERE product_name = ?";
             Map<String, Object> row = jdbcTemplate.queryForMap(sql, test_phone_name);

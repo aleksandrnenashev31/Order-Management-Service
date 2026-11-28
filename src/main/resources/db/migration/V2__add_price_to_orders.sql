@@ -1,0 +1,3 @@
+ALTER TABLE orders ADD COLUMN price NUMERIC(10, 2);
+UPDATE orders SET price = 0 WHERE price IS NULL;
+ALTER TABLE orders ALTER COLUMN price SET NOT NULL;

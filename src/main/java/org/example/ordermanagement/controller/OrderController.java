@@ -7,6 +7,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/orders")
@@ -31,6 +32,13 @@ public class OrderController {
         return ResponseEntity
                 .status(HttpStatus.CREATED)
                 .body("Запрос принят!");
+    }
+
+    @GetMapping("/analytics/summary")
+    public ResponseEntity<Map<String, Object>> getAnalytics(){
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(service.getAnalytics());  // протестируй
     }
 
     @ExceptionHandler(IllegalArgumentException.class)
