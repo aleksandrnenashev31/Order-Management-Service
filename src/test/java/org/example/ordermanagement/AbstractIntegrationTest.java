@@ -13,10 +13,13 @@ import org.testcontainers.postgresql.PostgreSQLContainer;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @AutoConfigureTestRestTemplate
-@Testcontainers
-public class AbstractIntegrationTest {
-    @Container
-    static PostgreSQLContainer postgres = new PostgreSQLContainer("postgres:14.24");
+public abstract class AbstractIntegrationTest {
+
+    static final PostgreSQLContainer postgres = new PostgreSQLContainer("postgres:14.24");
+
+    static {
+        postgres.start();
+    }
 
     @DynamicPropertySource
     static void configureProperties(DynamicPropertyRegistry registry){
@@ -35,4 +38,11 @@ public class AbstractIntegrationTest {
 
     @Autowired
     protected JdbcTemplate jdbcTemplate;
+
+    protected void SQLDataInsertion(OrderData data){
+        jdbcTemplate.update(
+                "INSERT INTO orders (product_name, quantity, price) VALUES (?, ?, ?)",
+                data.product_name(), data.quantity(), data.price()
+        );
+    }
 }

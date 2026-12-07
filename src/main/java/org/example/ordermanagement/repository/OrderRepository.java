@@ -1,8 +1,12 @@
-package org.example.ordermanagement;
+package org.example.ordermanagement.repository;
 
+import org.example.ordermanagement.OrderSearchFilterParameters;
 import org.example.ordermanagement.model.Order;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.namedparam.BeanPropertySqlParameterSource;
+import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
+import org.springframework.jdbc.core.namedparam.SqlParameterSource;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -17,12 +21,18 @@ import java.util.*;
 @Repository
 public class OrderRepository {
     private final DataSource dataSource;
+    private final OrderRowMapper orderRowMapper;
+
 
     @Autowired
     private JdbcTemplate jdbcTemplate;
 
-    public OrderRepository(DataSource dataSource) {
+    @Autowired
+    private NamedParameterJdbcTemplate namedParameterJdbcTemplate; // говорят, лучше перенести @Autowired в конструктор
+
+    public OrderRepository(DataSource dataSource, OrderRowMapper orderRowMapper) {
         this.dataSource = dataSource;
+        this.orderRowMapper = orderRowMapper;
     }
 
     public void save(Order order){
@@ -80,20 +90,42 @@ public class OrderRepository {
 
     @Transactional
     public void updateStatus(Long orderId, String newStatus){
+        String sqlToGetCurrentStatus = "SELECT status FROM orders WHERE id = ?";
+
+        String currentStatus = jdbcTemplate.queryForObject(sqlToGetCurrentStatus, String.class, orderId);
+
+        if (!isValidTransition(currentStatus, newStatus)){
+            throw new IllegalArgumentException("Нельзя перевести заказ из " + currentStatus + " в " + newStatus);
+        }
+
+
         String sql = "UPDATE orders SET status = ? WHERE id = ?";
 
         int error_code = jdbcTemplate.update(sql, newStatus, orderId);
 
-        sql = "INSERT INTO order_status_history (order_id, new_status) VALUES (?, ?)";
-        error_code += jdbcTemplate.update(sql, orderId, newStatus);
+        sql = "INSERT INTO order_status_history (order_id, old_status, new_status) VALUES (?, ?, ?)";
+        error_code += jdbcTemplate.update(sql, orderId, currentStatus, newStatus);
 
         if (error_code != 2) throw new IllegalStateException("Некорректное обновление строк в транзакции");
     }
 
-    public Integer getOrdersRowsCount(){
-        String sql = "SELECT COUNT(*) FROM orders";  // проверь все функции на работу с пустой таблицей
+    private boolean isValidTransition(String from, String to) {
+        if (to == null) return false;
+        if (from == null) return to.equals("CREATED");
+        if (to.equals("CANCELLED")) {
+            return from.equals("CREATED") || from.equals("PAID");
+        }
+        if (from.equals("CREATED") && to.equals("PAID")) return true;
+        if (from.equals("PAID") && to.equals("SHIPPED")) return true;
+        if (from.equals("SHIPPED") && to.equals("DELIVERED")) return true;
 
-        return jdbcTemplate.queryForObject(sql, Integer.class); // а проверки на ошибки запроса?
+        return false;
+    }
+
+    public Integer getOrdersRowsCount(){
+        String sql = "SELECT COUNT(*) FROM orders";
+
+        return jdbcTemplate.queryForObject(sql, Integer.class);
     }
 
     public Integer getStoragePrice(){
@@ -136,5 +168,48 @@ public class OrderRepository {
            }
            return topList;
         });
+    }
+
+    public ArrayList<Object> getHistory(Long order_id){ // получи id
+        String sql = "SELECT old_status AS old, new_status AS new, changed_at as chg FROM ORDER_STATUS_HISTORY  WHERE order_id = ? ORDER BY changed_at ASC";
+
+        return jdbcTemplate.query(sql, rs -> {  // остановился: 404 если нет товара
+            ArrayList<Object> result = new ArrayList<>();
+
+            while (rs.next()){
+                Map<String, String> row = new LinkedHashMap<>();
+                row.put("old_status", rs.getString("old"));
+                row.put("new_status", rs.getString("new"));
+                row.put("changed_at", rs.getString("chg"));
+                result.add(row);
+            }
+            return result;
+        }, order_id);
+    }
+
+    public Boolean ContainOrder(Long orderId){
+        String sql = "SELECT EXISTS(SELECT 1 FROM orders WHERE id = ?)";
+
+        return jdbcTemplate.queryForObject(sql, Boolean.class, orderId);
+    }
+
+    public List<Order> Search(OrderSearchFilterParameters parameters){
+        StringBuilder builder = new StringBuilder("SELECT * FROM orders WHERE 1=1");
+
+        if (parameters.getFrom() != null){
+            builder.append(" AND created_at >= :from");
+        }
+        if (parameters.getTo() != null){
+            builder.append(" AND created_at <= :to"); // нужно увеличить на 1, и почему-то отказаться от BeanProperty...
+        }
+        if (parameters.getMinPrice() != null){
+            builder.append(" AND price >= :minPrice"); // в Order - LocalDateTime, а мы имещм по LocalDate
+        }
+        if (parameters.getStatus() != null){
+            builder.append(" AND status = :status");
+        }
+
+        SqlParameterSource source = new BeanPropertySqlParameterSource(parameters);
+        return namedParameterJdbcTemplate.query(builder.toString(), source, orderRowMapper);
     }
 }

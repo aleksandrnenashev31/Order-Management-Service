@@ -1,6 +1,7 @@
 package org.example.ordermanagement;
 
 import org.example.ordermanagement.model.Order;
+import org.example.ordermanagement.repository.OrderRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -28,30 +29,31 @@ public class OrderRepositoryTest extends AbstractIntegrationTest {
         }
     }
 
+
+
     @Nested
     class NonEmptyDB {
         @BeforeEach
         void setupNonEmptyDB(){
             jdbcTemplate.update("DELETE FROM orders");
-            jdbcTemplate.update(
-                    "INSERT INTO orders (product_name, quantity) VALUES ('Something on DataBase', 10)"
-            );
+            SQLDataInsertion(Order.getDefaultData());
         }
 
         @Test
         void shouldSaveOrderToDatabase(){
             String test_phone_name = "Working phone";
             int test_phone_quantity = 10;
-            BigDecimal test_phone_price = new BigDecimal(100);
+            BigDecimal test_phone_price = new BigDecimal("100.00");
             repository.save(new Order(test_phone_name, test_phone_quantity, test_phone_price));
 
-            String sql = "SELECT id, product_name, quantity, status, created_at FROM ORDERS WHERE product_name = ?";
+            String sql = "SELECT id, product_name, quantity, status, created_at, price FROM ORDERS WHERE product_name = ?";
             Map<String, Object> row = jdbcTemplate.queryForMap(sql, test_phone_name);
 
-            assertEquals(5, row.size());
+            assertEquals(6, row.size());
             assertEquals(test_phone_name, row.get("product_name"));
             assertEquals(test_phone_quantity, row.get("quantity"));
-        }  // далее сделай проверку с исключением на некорректный ввод (service)
+            assertEquals(test_phone_price, row.get("price"));
+        }
 
         @Test
         void shouldUnloadLeastSomething(){

@@ -1,5 +1,7 @@
 package org.example.ordermanagement.model;
 
+import org.example.ordermanagement.OrderData;
+
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
@@ -80,5 +82,9 @@ public class Order {
 
     public void setPrice(BigDecimal price) {
         this.price = price;
+    }
+
+    public static OrderData getDefaultData(){
+        return new OrderData("Default Order", 10, new BigDecimal(10));
     }
 }

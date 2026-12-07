@@ -1,13 +1,13 @@
 package org.example.ordermanagement.service;
 
-import org.example.ordermanagement.OrderRepository;
+import org.example.ordermanagement.repository.OrderRepository;
+import org.example.ordermanagement.OrderSearchFilterParameters;
 import org.example.ordermanagement.model.Order;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 @Service
 public class OrderService{
@@ -17,6 +17,7 @@ public class OrderService{
         this.repository = repository;
     }
 
+    @Transactional
     public void createAndValidateOrder(Order order){
         if (order.getProductName() == null || order.getProductName().trim().isEmpty()){
             throw new IllegalArgumentException("Некорректное имя товара");
@@ -49,5 +50,19 @@ public class OrderService{
 
     public List<Order> getAllOrders(){
         return repository.loadAll();
+    }
+
+    public ArrayList<Object> getHistory(Long id){
+        if (!repository.ContainOrder(id)) throw new NoSuchElementException("Товара данного ID нет в базе");
+
+        return repository.getHistory(id);
+    }
+
+    public List<Order> Search(OrderSearchFilterParameters parameters){
+        return repository.Search(parameters);
+    }
+
+    public void updateStatus(Long id, String status){
+        repository.updateStatus(id, status);
     }
 }

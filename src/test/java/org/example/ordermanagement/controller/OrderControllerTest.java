@@ -1,7 +1,7 @@
 package org.example.ordermanagement.controller;
 
 import org.example.ordermanagement.AbstractIntegrationTest;
-import org.example.ordermanagement.OrderRepository;
+import org.example.ordermanagement.repository.OrderRepository;
 import org.example.ordermanagement.model.Order;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
@@ -18,7 +18,7 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 
 // если использовать методы репозитория, то тесты получаются не независимыми: они не сработают, пока не пройдут тесты репозитория
-
+// Нужен order.getDefaultTest, без хардкодинга тестовых значений
 public class OrderControllerTest extends AbstractIntegrationTest {
     @Autowired
     private OrderRepository repository;
@@ -28,7 +28,7 @@ public class OrderControllerTest extends AbstractIntegrationTest {
         @BeforeEach
         void setupNonEmptyDB(){
             repository.clear();
-            repository.save(new Order("Something on DataBase", 1, new BigDecimal(100)));
+            SQLDataInsertion(Order.getDefaultData());
         }
 
         @Test
